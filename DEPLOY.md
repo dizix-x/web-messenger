@@ -9,7 +9,8 @@
 ## Quick deploy
 
 ```bash
-git clone <your-repo-url> logos && cd logos
+git clone https://github.com/dizix-x/web-messenger.git
+cd web-messenger
 cp .env.example .env
 # edit secrets:
 #   JWT_SECRET=...
