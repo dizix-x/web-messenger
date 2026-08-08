@@ -1,0 +1,11 @@
+node_modules
+dist
+.env
+.env.local
+.venv
+*.log
+.DS_Store
+apps/server/prisma/*.db
+apps/server/uploads
+.local-data
+_backups

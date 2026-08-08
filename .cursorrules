@@ -1,0 +1,20 @@
+# Container Web-Messenger — Cursor rules
+
+Follow `SPEC.md` as the source of truth for architecture and security.
+
+## Non-negotiables
+- Private E2EE keys never leave the browser (IndexedDB + PBKDF2 wrap).
+- Server only stores ciphertext, public keys, and metadata.
+- Single active session per user; new login forces LOGOUT on old clients.
+- Failed auth from non-loopback IPs → immediate IP blacklist + admin WS alert.
+- Search users only by `@handle`.
+- Media: client WebP compress → encrypt → upload ciphertext only.
+
+## UI
+- Dark theme inspired by `docs/assets/ui-reference.png` (charcoal + purple accent).
+- Brand logo: `apps/web/public/logo.png` (geometric tree). Product name **LOGOS**.
+
+## Stack
+- `apps/web` React+Vite, `apps/server` Express+Prisma, `packages/shared` types.
+- Local default DB is PostgreSQL via Docker Compose (`postgresql://…`). Redis recommended; media files on disk volume `uploads`.
+- Cloud: `docker compose up -d --build` — see `DEPLOY.md`.

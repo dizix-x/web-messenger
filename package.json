@@ -1,0 +1,17 @@
+{
+  "name": "web-messenger",
+  "private": true,
+  "version": "0.1.0",
+  "packageManager": "pnpm@9.15.0",
+  "scripts": {
+    "dev": "pnpm -r --parallel --filter @messenger/server --filter @messenger/web dev",
+    "dev:server": "pnpm --filter @messenger/server dev",
+    "dev:web": "pnpm --filter @messenger/web dev",
+    "build": "pnpm -r build",
+    "db:push": "pnpm --filter @messenger/server db:push",
+    "db:seed": "pnpm --filter @messenger/server db:seed",
+    "docker:up": "docker compose up -d --build",
+    "docker:down": "docker compose down",
+    "docker:logs": "docker compose logs -f app"
+  }
+}

@@ -1,0 +1,96 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id                 String   @id @default(uuid())
+  handle             String?  @unique
+  displayName        String?  @map("display_name")
+  login              String   @unique
+  passwordHash       String   @map("password_hash")
+  status             String   @default("PENDING")
+  publicKey          String?  @map("public_key")
+  avatarUrl          String?  @map("avatar_url")
+  mustChangePassword Boolean  @default(false) @map("must_change_password")
+  isAdmin            Boolean  @default(false) @map("is_admin")
+  createdAt          DateTime @default(now()) @map("created_at")
+
+  sessions     UserSession[]
+  members      ChatMember[]
+  messages     Message[]
+  createdChats Chat[]        @relation("ChatCreator")
+
+  @@map("users")
+}
+
+model UserSession {
+  id           String   @id @default(uuid())
+  userId       String   @map("user_id")
+  sessionToken String   @unique @map("session_token")
+  ipAddress    String   @map("ip_address")
+  lastActive   DateTime @default(now()) @map("last_active")
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("user_sessions")
+}
+
+model BlockedIp {
+  ipAddress String   @id @map("ip_address")
+  blockedAt DateTime @default(now()) @map("blocked_at")
+  reason    String?
+
+  @@map("blocked_ips")
+}
+
+model Chat {
+  id            String    @id @default(uuid())
+  type          String
+  title         String?
+  avatarUrl     String?   @map("avatar_url")
+  createdById   String?   @map("created_by_id")
+  createdAt     DateTime  @default(now()) @map("created_at")
+  lastMessageAt DateTime? @map("last_message_at")
+
+  createdBy User?        @relation("ChatCreator", fields: [createdById], references: [id], onDelete: SetNull)
+  members   ChatMember[]
+  messages  Message[]
+
+  @@map("chats")
+}
+
+model ChatMember {
+  id       String   @id @default(uuid())
+  chatId   String   @map("chat_id")
+  userId   String   @map("user_id")
+  joinedAt DateTime @default(now()) @map("joined_at")
+
+  chat Chat @relation(fields: [chatId], references: [id], onDelete: Cascade)
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([chatId, userId])
+  @@map("chat_members")
+}
+
+model Message {
+  id          String   @id @default(uuid())
+  chatId      String   @map("chat_id")
+  senderId    String   @map("sender_id")
+  ciphertext  String
+  nonce       String
+  keyEnvelope String?  @map("key_envelope")
+  mediaKey    String?  @map("media_key")
+  mediaUrl    String?  @map("media_url")
+  mediaMime   String?  @map("media_mime")
+  createdAt   DateTime @default(now()) @map("created_at")
+
+  chat   Chat @relation(fields: [chatId], references: [id], onDelete: Cascade)
+  sender User @relation(fields: [senderId], references: [id], onDelete: Cascade)
+
+  @@index([chatId, createdAt])
+  @@map("messages")
+}
